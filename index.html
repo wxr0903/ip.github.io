@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP地址定位</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .info-card {
+            background: #e3f2fd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #2196f3;
+        }
+        button {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>IP地址定位</h1>
+        <div class="info-card">
+            <h3>您的IP地址信息：</h3>
+            <p id="ip-info">正在获取...</p >
+        </div>
+        <div class="info-card">
+            <h3>大致位置：</h3>
+            <p id="location-info">--</p >
+        </div>
+        <button onclick="getIPLocation()">获取IP位置</button>
+    </div>
+
+    <script>
+        async function getIPLocation() {
+            try {
+                // 获取IP地址
+                const ipResponse = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipResponse.json();
+                document.getElementById('ip-info').textContent = ipData.ip;
+                
+                // 获取位置信息
+                const locationResponse = await fetch(`https://ipapi.co/${ipData.ip}/json/`);
+                const locationData = await locationResponse.json();
+                
+                document.getElementById('location-info').innerHTML = `
+                    国家: ${locationData.country_name || '未知'}<br>
+                    城市: ${locationData.city || '未知'}<br>
+                    区域: ${locationData.region || '未知'}<br>
+                    运营商: ${locationData.org || '未知'}
+                `;
+            } catch (error) {
+                document.getElementById('location-info').textContent = '获取位置失败';
+            }
+        }
+        
+        // 页面加载时自动获取
+        getIPLocation();
+    </script>
+</body>
+</html>
